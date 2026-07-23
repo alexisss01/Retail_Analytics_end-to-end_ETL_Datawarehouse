@@ -1,10 +1,38 @@
-# SQL ETL Sales Data Warehouse (CRM & ERP Integration)
+# Retail Analytics End-to-End ETL Data Warehouse
 
 ## Executive Summary
 
-This project delivers an end-to-end **SQL-based ETL pipeline** that integrates CRM and ERP source data into a **business-ready sales data mart**. The solution is designed to mirror a real-world analytics environment, where fragmented operational data is transformed into reliable, standardised, and analytics-ready datasets.
+This project delivers an end-to-end **data engineering portfolio** that integrates CRM and ERP extracts into a governed sales data mart. It combines a SQL Server Medallion implementation with a reproducible dbt/DuckDB path for automated testing and CI validation, plus migration templates for Snowflake, Azure Data Factory and Terraform.
 
-The implementation follows a **Medallion Architecture (Bronze / Silver / Gold)** using SQL Server, with a **star schema** in the Gold layer to support BI reporting, ad-hoc analysis, and downstream analytics use cases.
+The implementation follows a **Medallion Architecture (Bronze / Silver / Gold)** using SQL Server, with a star schema in the Gold layer. The dbt path materialises tested analytical models locally so the same transformation logic can be validated in GitHub Actions.
+
+## Engineering capabilities demonstrated
+
+- SQL Server/T-SQL ETL with `BULK INSERT`, stored procedures, runtime timing and error handling
+- CRM/ERP CSV integration, typing, date validation, standardisation, deduplication and reconciliation
+- Data warehouse modelling with Bronze, Silver and Gold layers and a star schema
+- dbt models, documentation, schema tests and custom data-quality tests
+- Reproducible local execution with Docker and automated CI/CD quality gates through GitHub Actions
+- Structured pipeline execution logs and source validation checks
+- Snowflake warehouse/stage/load templates, Azure Data Factory orchestration template and Terraform storage IaC example
+- Data lineage, data dictionary, governance, secrets and security boundaries
+
+## Run the enhanced pipeline
+
+```bash
+python scripts/validate_csv_sources.py
+pip install -r requirements.txt
+dbt build --profiles-dir .
+```
+
+Or run the local containerised path:
+
+```bash
+export MSSQL_SA_PASSWORD='use-a-local-development-password'
+docker compose -f docker/docker-compose.yml run --rm dbt
+```
+
+The dbt build creates `target/retail_analytics.duckdb`, runs model tests, and materialises `dim_customers`, `dim_products` and `fct_sales`. The original SQL Server path remains available through the scripts in `sql/`.
 
 
 ---
@@ -101,7 +129,7 @@ The Gold layer is modelled as a **star schema** optimised for analytics and BI r
 ### Dimension Tables
 
 * **dim_customers** – Consolidated customer attributes (CRM + ERP)
-* **dim_products** – Consolidated product and category attributes
+* **dim_products** – Consolidated, effective-dated product and category attributes
 
 This model supports performant slicing and dicing across customers, products, and time.
 
@@ -148,10 +176,14 @@ This project demonstrates practical capability across:
 
 ## Potential Enhancements
 
-Given additional time and scope, the following enhancements would further productionise the solution:
+The following are deliberately documented as migration work rather than claimed production deployments:
 
 * Incremental loading and Change Data Capture (CDC)
-* Automated data quality validation
+* Execution against a real Snowflake account
+* Deployment of the Azure Data Factory and Terraform templates in an approved cloud subscription
+* Secrets management, role-based access and production alert routing
+
+See `docs/ARCHITECTURE.md`, `docs/DATA_DICTIONARY.md` and `docs/DATA_GOVERNANCE.md` for the design and boundaries.
 
 ---
 
